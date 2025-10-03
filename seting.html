@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>جيبي - الإعدادات</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #10b981; --secondary-color: #059669; --danger-color: #ef4444; --warning-color: #f59e0b; --bg-main: #f0f2f5; --bg-card: #ffffff; --text-primary: #1c1e21; --text-secondary: #65676b; --border-color: #e4e6eb; --radius-lg: 20px; --shadow: 0 4px 15px rgba(0, 0, 0, 0.07);
+        }
+        [data-theme="dark"] {
+            --bg-main: #18191a; --bg-card: #242526; --text-primary: #e4e6eb; --text-secondary: #b0b3b8; --border-color: #3a3b3c;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Cairo', sans-serif; background-color: var(--bg-main); color: var(--text-primary); transition: background-color 0.3s, color 0.3s; }
+        .page { padding: 20px; padding-bottom: 100px; }
+        h1 { font-size: 1.8rem; font-weight: 900; margin-bottom: 20px; }
+        h2 { font-size: 1.2rem; margin-bottom: 15px; margin-top: 25px; color: var(--text-secondary); font-weight: 700; }
+        .setting-item { display: flex; justify-content: space-between; align-items: center; background: var(--bg-card); padding: 20px; border-radius: 12px; margin-bottom: 12px; box-shadow: var(--shadow); }
+        .setting-item div { display: flex; flex-direction: column; }
+        .setting-item h3 { font-size: 1.1rem; margin: 0; }
+        .setting-item p { font-size: 0.9rem; color: var(--text-secondary); margin: 0; }
+        .setting-item input, .setting-item select { padding: 8px; border-radius: 8px; border: 1px solid var(--border-color); background: var(--bg-main); color: var(--text-primary); font-family: 'Cairo'; }
+        .toggle-switch { position: relative; display: inline-block; width: 50px; height: 28px; }
+        .toggle-switch input { opacity: 0; width: 0; height: 0; }
+        .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #ccc; transition: .4s; border-radius: 28px; }
+        .slider:before { position: absolute; content: ""; height: 20px; width: 20px; left: 4px; bottom: 4px; background-color: white; transition: .4s; border-radius: 50%; }
+        input:checked + .slider { background-color: var(--primary-color); }
+        input:checked + .slider:before { transform: translateX(22px); }
+        .color-options { display: flex; gap: 10px; }
+        .color-dot { width: 28px; height: 28px; border-radius: 50%; cursor: pointer; border: 3px solid transparent; transition: border-color 0.2s; }
+        .color-dot.active { border-color: var(--text-primary); }
+        .btn { background: var(--primary-color); color: white; border: none; padding: 12px 20px; border-radius: 10px; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 8px; }
+        .btn.danger { background: var(--danger-color); }
+        .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: var(--bg-card); display: flex; justify-content: space-around; box-shadow: 0 -5px 20px rgba(0,0,0,0.08); padding: 5px 0; z-index: 1001; }
+        .nav-item { text-decoration: none; background: none; border: none; color: var(--text-secondary); padding: 10px; font-size: 0.8rem; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+        .nav-item i { font-size: 1.5rem; }
+        .nav-item.active { color: var(--primary-color); }
+    </style>
+</head>
+<body>
+    <script>
+        const theme = localStorage.getItem('theme') || 'light';
+        const primaryColor = localStorage.getItem('primaryColor') || '#10b981';
+        document.documentElement.setAttribute('data-theme', theme);
+        document.documentElement.style.setProperty('--primary-color', primaryColor);
+    </script>
+    <main class="page active">
+        <h1>الإعدادات</h1>
+        <h2><i class="fas fa-palette"></i> المظهر</h2>
+        <div class="setting-item">
+            <div><h3>الوضع الليلي</h3></div>
+            <label class="toggle-switch">
+                <input type="checkbox" id="dark-mode-toggle">
+                <span class="slider"></span>
+            </label>
+        </div>
+        <div class="setting-item">
+            <div><h3>اللون الرئيسي</h3></div>
+            <div class="color-options" id="theme-color-picker">
+                <div class="color-dot" style="background-color: #10b981;" data-color="#10b981"></div>
+                <div class="color-dot" style="background-color: #3b82f6;" data-color="#3b82f6"></div>
+                <div class="color-dot" style="background-color: #8b5cf6;" data-color="#8b5cf6"></div>
+                <div class="color-dot" style="background-color: #ef4444;" data-color="#ef4444"></div>
+            </div>
+        </div>
+        <h2><i class="fas fa-shield-alt"></i> الأمان</h2>
+        <div class="setting-item">
+            <div>
+                <h3>قفل بالبصمة</h3>
+                <p id="fingerprint-status">غير مدعوم أو يتطلب HTTPS</p>
+            </div>
+            <label class="toggle-switch">
+                <input type="checkbox" id="fingerprint-toggle" disabled>
+                <span class="slider"></span>
+            </label>
+        </div>
+        <h2><i class="fas fa-database"></i> البيانات</h2>
+        <div class="setting-item">
+            <div><h3>تصدير البيانات</h3><p>حفظ كل العمليات في ملف CSV.</p></div>
+            <button class="btn" id="export-data-btn"><i class="fas fa-file-export"></i> تصدير</button>
+        </div>
+        <div class="setting-item">
+            <div><h3>مسح جميع البيانات</h3><p>حذف كل العمليات والمحادثات نهائيًا.</p></div>
+            <button class="btn danger" id="reset-data-btn"><i class="fas fa-trash-alt"></i> حذف الكل</button>
+        </div>
+        <h2><i class="fas fa-cogs"></i> تخصيص</h2>
+        <div class="setting-item">
+            <div><h3>رمز العملة</h3></div>
+            <input type="text" id="currency-symbol-input" value="د.ج">
+        </div>
+        <div class="setting-item">
+            <div><h3>شخصية المحاسب</h3></div>
+            <select id="ai-persona-select">
+                <option value="formal">محلل فصيح</option>
+                <option value="sarcastic">نقّار ساخر</option>
+            </select>
+        </div>
+    </main>
+    
+        <nav class="bottom-nav">
+        <a href="home.html" class="nav-item"><i class="fas fa-home"></i> الرئيسية</a>
+        <a href="ports.html" class="nav-item"><i class="fas fa-chart-pie"></i> التقارير</a>
+        <a href="goals.html" class="nav-item "><i class="fas fa-bullseye"></i> الأهداف</a>
+        <a href="seting.html" class="nav-item active"><i class="fas fa-cog"></i> الإعدادات</a>
+    </nav>
+
+    <script>
+        let db = null;
+        const DB_CONFIG = {
+            name: 'JaybiAppDB_v4', version: 1,
+            stores: { transactions: 'transactions', chats: 'chats' }
+        };
+        const DB = {
+            init: () => new Promise((resolve, reject) => {
+                const request = indexedDB.open(DB_CONFIG.name, DB_CONFIG.version);
+                request.onerror = e => reject(e.target.error);
+                request.onsuccess = e => { db = e.target.result; resolve(db); };
+                request.onupgradeneeded = e => {
+                    if (!e.target.result.objectStoreNames.contains(DB_CONFIG.stores.transactions)) {
+                        e.target.result.createObjectStore(DB_CONFIG.stores.transactions, { keyPath: 'id', autoIncrement: true });
+                    }
+                    if (!e.target.result.objectStoreNames.contains(DB_CONFIG.stores.chats)) {
+                        e.target.result.createObjectStore(DB_CONFIG.stores.chats, { keyPath: 'transactionId' });
+                    }
+                };
+            }),
+            action: (storeName, mode, actionFn) => new Promise((resolve, reject) => {
+                if(!db) return reject('DB not initialized');
+                const transaction = db.transaction(storeName, mode);
+                const store = transaction.objectStore(storeName);
+                actionFn(store, resolve, reject);
+            }),
+            getAll: (storeName) => DB.action(storeName, 'readonly', (s, res) => s.getAll().onsuccess = e => res(e.target.result)),
+            clear: (storeName) => DB.action(storeName, 'readwrite', (s, res) => s.clear().onsuccess = () => res())
+        };
+        const App = {
+            initSettingsPage: async function() {
+                await DB.init();
+                this.loadSettings();
+                this.setupEventListeners();
+                this.checkFingerprintSupport();
+            },
+            loadSettings: function() {
+                const darkMode = localStorage.getItem('theme') === 'dark';
+                document.getElementById('dark-mode-toggle').checked = darkMode;
+                const primaryColor = localStorage.getItem('primaryColor') || '#10b981';
+                document.querySelectorAll('.color-dot').forEach(dot => {
+                    dot.classList.toggle('active', dot.dataset.color === primaryColor);
+                });
+                document.getElementById('currency-symbol-input').value = localStorage.getItem('currencySymbol') || 'د.ج';
+                document.getElementById('ai-persona-select').value = localStorage.getItem('aiPersona') || 'formal';
+                const isFingerprintEnabled = localStorage.getItem('isFingerprintEnabled') === 'true';
+                document.getElementById('fingerprint-toggle').checked = isFingerprintEnabled;
+            },
+            setupEventListeners: function() {
+                document.getElementById('dark-mode-toggle').addEventListener('change', (e) => {
+                    const theme = e.target.checked ? 'dark' : 'light';
+                    document.documentElement.setAttribute('data-theme', theme);
+                    localStorage.setItem('theme', theme);
+                });
+                document.getElementById('theme-color-picker').addEventListener('click', (e) => {
+                    if (e.target.classList.contains('color-dot')) {
+                        const newColor = e.target.dataset.color;
+                        document.documentElement.style.setProperty('--primary-color', newColor);
+                        localStorage.setItem('primaryColor', newColor);
+                        document.querySelectorAll('.color-dot').forEach(dot => dot.classList.remove('active'));
+                        e.target.classList.add('active');
+                    }
+                });
+                document.getElementById('currency-symbol-input').addEventListener('change', (e) => {
+                    localStorage.setItem('currencySymbol', e.target.value);
+                });
+                document.getElementById('ai-persona-select').addEventListener('change', (e) => {
+                    localStorage.setItem('aiPersona', e.target.value);
+                });
+                document.getElementById('reset-data-btn').addEventListener('click', this.resetAllData);
+                document.getElementById('export-data-btn').addEventListener('click', this.exportData);
+                document.getElementById('fingerprint-toggle').addEventListener('change', this.handleFingerprintToggle);
+            },
+            resetAllData: async function() {
+                const confirmation = prompt('لمسح كل البيانات، اكتب "تأكيد" باللغة العربية.');
+                if (confirmation === 'تأكيد') {
+                    try {
+                        await DB.clear(DB_CONFIG.stores.transactions);
+                        await DB.clear(DB_CONFIG.stores.chats);
+                        alert('تم مسح جميع البيانات بنجاح.');
+                    } catch (error) {
+                        alert('حدث خطأ أثناء مسح البيانات.');
+                    }
+                } else {
+                    alert('لم يتم تأكيد الحذف.');
+                }
+            },
+            exportData: async function() {
+                const transactions = await DB.getAll('transactions');
+                if (transactions.length === 0) {
+                    alert('لا توجد بيانات لتصديرها.');
+                    return;
+                }
+                let csvContent = "data:text/csv;charset=utf-8,ID,Type,Description,Amount,Category,Date\n";
+                transactions.forEach(t => {
+                    const row = [t.id, t.type, `"${t.description}"`, t.amount, t.category, t.date].join(",");
+                    csvContent += row + "\n";
+                });
+                const encodedUri = encodeURI(csvContent);
+                const link = document.createElement("a");
+                link.setAttribute("href", encodedUri);
+                link.setAttribute("download", "jaybi_data.csv");
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            },
+            checkFingerprintSupport: async function() {
+                const statusEl = document.getElementById('fingerprint-status');
+                const toggleEl = document.getElementById('fingerprint-toggle');
+                try {
+                    if (window.PublicKeyCredential && await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()) {
+                        statusEl.textContent = 'مدعوم وجاهز للتفعيل';
+                        statusEl.style.color = 'var(--primary-color)';
+                        toggleEl.disabled = false;
+                    }
+                } catch (err) {
+                    statusEl.textContent = 'حدث خطأ أثناء التحقق';
+                }
+            },
+            handleFingerprintToggle: async function(e) {
+                if (e.target.checked) {
+                    try {
+                        await App.registerFingerprint();
+                        localStorage.setItem('isFingerprintEnabled', 'true');
+                        alert('تم تفعيل القفل بالبصمة بنجاح!');
+                    } catch (err) {
+                        alert('فشل تسجيل البصمة. ربما قمت بإلغاء العملية.');
+                        e.target.checked = false;
+                    }
+                } else {
+                    localStorage.removeItem('isFingerprintEnabled');
+                    localStorage.removeItem('fingerprintCredentialId');
+                    alert('تم إلغاء تفعيل القفل بالبصمة.');
+                }
+            },
+            registerFingerprint: async function() {
+                const challenge = new Uint8Array(32);
+                window.crypto.getRandomValues(challenge);
+                const userId = new Uint8Array(16);
+                window.crypto.getRandomValues(userId);
+
+                const credential = await navigator.credentials.create({
+                    publicKey: {
+                        challenge,
+                        rp: { name: "تطبيق جيبي" },
+                        user: { id: userId, name: "user@jaybi.app", displayName: "المستخدم" },
+                        pubKeyCredParams: [{ type: "public-key", alg: -7 }],
+                        authenticatorSelection: { authenticatorAttachment: "platform", userVerification: "required" },
+                        timeout: 60000,
+                        attestation: "none"
+                    }
+                });
+                localStorage.setItem('fingerprintCredentialId', Array.from(new Uint8Array(credential.rawId)).toString());
+            }
+        };
+        document.addEventListener('DOMContentLoaded', () => App.initSettingsPage());
+    </script>
+</body>
+</html>

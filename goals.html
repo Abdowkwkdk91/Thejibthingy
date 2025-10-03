@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>جيبي - الأهداف</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #10b981; --secondary-color: #059669; --danger-color: #ef4444; --warning-color: #f59e0b; --bg-main: #f0f2f5; --bg-card: #ffffff; --text-primary: #1c1e21; --text-secondary: #65676b; --border-color: #e4e6eb; --radius-lg: 20px; --shadow: 0 4px 15px rgba(0, 0, 0, 0.07);
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Cairo', sans-serif; background-color: var(--bg-main); color: var(--text-primary); }
+        .page { padding: 20px; padding-bottom: 100px; }
+        h1 { font-size: 1.8rem; font-weight: 900; margin-bottom: 20px; }
+        .card { background: var(--bg-card); padding: 20px; border-radius: var(--radius-lg); box-shadow: var(--shadow); margin-bottom: 20px; }
+        
+        .add-goal-btn { background: var(--primary-color); color: white; border: none; padding: 15px 20px; font-size: 1.2rem; font-weight: 700; border-radius: var(--radius-lg); width: 100%; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 20px; }
+        
+        .goal-item { margin-bottom: 15px; }
+        .goal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+        .goal-header h3 { font-size: 1.2rem; }
+        .goal-header .amount { font-weight: 700; }
+        .progress-bar { background: var(--border-color); height: 10px; border-radius: 5px; overflow: hidden; }
+        .progress-fill { background: var(--primary-color); height: 100%; width: 0%; transition: width 0.5s ease; }
+        .goal-footer { margin-top: 10px; text-align: left; font-size: 0.9rem; color: var(--text-secondary); }
+
+        .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: var(--bg-card); display: flex; justify-content: space-around; box-shadow: 0 -5px 20px rgba(0,0,0,0.08); padding: 5px 0; }
+        .nav-item { text-decoration: none; color: var(--text-secondary); padding: 10px; font-size: 0.8rem; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+        .nav-item i { font-size: 1.5rem; }
+        .nav-item.active { color: var(--primary-color); }
+        
+        /* Modal Styles */
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 2000; display: flex; justify-content: center; align-items: center; opacity: 0; pointer-events: none; transition: opacity 0.3s ease; }
+        .modal-overlay.active { opacity: 1; pointer-events: auto; }
+        .modal-content { background: var(--bg-main); padding: 25px; border-radius: var(--radius-lg); width: 90%; max-width: 450px; }
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; margin-bottom: 5px; font-weight: 700; }
+        .form-group input { width: 100%; padding: 12px; border: 1px solid var(--border-color); border-radius: 10px; font-family: 'Cairo', sans-serif; font-size: 1rem; }
+        .btn { width: 100%; background: var(--primary-color); color: white; border: none; padding: 15px; font-size: 1.1rem; font-weight: 700; border-radius: 10px; cursor: pointer; }
+
+    </style>
+</head>
+<body>
+    <main class="page active">
+        <h1>أهدافي المالية</h1>
+        <button class="add-goal-btn" id="add-goal-btn"><i class="fas fa-plus"></i> هدف جديد</button>
+        <div id="goals-list">
+            </div>
+    </main>
+
+                  <nav class="bottom-nav">
+        <a href="home.html" class="nav-item"><i class="fas fa-home"></i> الرئيسية</a>
+        <a href="ports.html" class="nav-item"><i class="fas fa-chart-pie"></i> التقارير</a>
+        <a href="goals.html" class="nav-item active"><i class="fas fa-bullseye"></i> الأهداف</a>
+        <a href="seting.html" class="nav-item"><i class="fas fa-cog"></i> الإعدادات</a>
+    </nav>
+
+    <div class="modal-overlay" id="add-goal-modal">
+        <div class="modal-content">
+            <h2>إضافة هدف جديد</h2>
+            <form id="goal-form">
+                <div class="form-group">
+                    <label for="goal-name">اسم الهدف</label>
+                    <input type="text" id="goal-name" placeholder="مثال: شراء هاتف جديد" required>
+                </div>
+                <div class="form-group">
+                    <label for="goal-amount">المبلغ المستهدف (د.ج)</label>
+                    <input type="number" id="goal-amount" placeholder="150000" required>
+                </div>
+                <button type="submit" class="btn">حفظ الهدف</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        let db = null;
+        
+        // ## التعديل الأول: تحديث إعدادات قاعدة البيانات ##
+        const DB_CONFIG = {
+            name: 'JaybiAppDB_v5', // <-- زدنا رقم الإصدار لإجبار المتصفح على التحديث
+            version: 2,
+            stores: {
+                transactions: 'transactions',
+                chats: 'chats',
+                goals: 'goals' // <-- أضفنا جدول الأهداف الجديد
+            }
+        };
+
+        const DB = {
+            init: () => new Promise((resolve, reject) => {
+                const request = indexedDB.open(DB_CONFIG.name, DB_CONFIG.version);
+                request.onerror = e => reject(e.target.error);
+                request.onsuccess = e => { db = e.target.result; resolve(db); };
+                request.onupgradeneeded = e => {
+                    const db = e.target.result;
+                    // ## التعديل الثاني: إنشاء الجدول الجديد عند التحديث ##
+                    if (!db.objectStoreNames.contains(DB_CONFIG.stores.transactions)) {
+                        db.createObjectStore(DB_CONFIG.stores.transactions, { keyPath: 'id', autoIncrement: true });
+                    }
+                    if (!db.objectStoreNames.contains(DB_CONFIG.stores.chats)) {
+                        db.createObjectStore(DB_CONFIG.stores.chats, { keyPath: 'transactionId' });
+                    }
+                    if (!db.objectStoreNames.contains(DB_CONFIG.stores.goals)) {
+                        db.createObjectStore(DB_CONFIG.stores.goals, { keyPath: 'id', autoIncrement: true });
+                    }
+                };
+            }),
+            action: (storeName, mode, action) => new Promise((resolve, reject) => {
+                if(!db) return reject('DB not initialized');
+                const transaction = db.transaction(storeName, mode);
+                const store = transaction.objectStore(storeName);
+                action(store, resolve, reject);
+            }),
+            add: (storeName, data) => DB.action(storeName, 'readwrite', (s, res) => s.add(data).onsuccess = e => res(e.target.result)),
+            getAll: (storeName) => DB.action(storeName, 'readonly', (s, res) => s.getAll().onsuccess = e => res(e.target.result)),
+        };
+        
+        const App = {
+            goals: [],
+            
+            init: async function() {
+                await DB.init();
+                this.setupEventListeners();
+                this.renderGoals();
+            },
+            
+            renderGoals: async function() {
+                this.goals = await DB.getAll(DB_CONFIG.stores.goals);
+                const listContainer = document.getElementById('goals-list');
+                listContainer.innerHTML = '';
+
+                if (this.goals.length === 0) {
+                    listContainer.innerHTML = '<div class="card" style="text-align: center; color: var(--text-secondary);">لا توجد أهداف حاليًا. اضغط على "هدف جديد" للبدء.</div>';
+                    return;
+                }
+
+                this.goals.forEach(goal => {
+                    const savedAmount = goal.savedAmount || 0;
+                    const progress = (savedAmount / goal.targetAmount) * 100;
+                    const itemHTML = `
+                        <div class="goal-item card">
+                            <div class="goal-header">
+                                <h3>${goal.name}</h3>
+                                <span class="amount">${savedAmount.toLocaleString()} / ${goal.targetAmount.toLocaleString()} د.ج</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: ${progress}%;"></div>
+                            </div>
+                            <div class="goal-footer">
+                                <span>${Math.round(progress)}% مكتمل</span>
+                            </div>
+                        </div>
+                    `;
+                    listContainer.innerHTML += itemHTML;
+                });
+            },
+
+            handleAddGoalSubmit: async function(e) {
+                e.preventDefault();
+                const newGoal = {
+                    name: document.getElementById('goal-name').value,
+                    targetAmount: parseFloat(document.getElementById('goal-amount').value),
+                    savedAmount: 0 // يبدأ دائمًا من الصفر
+                };
+
+                if (!newGoal.name || !newGoal.targetAmount) {
+                    alert('يرجى ملء جميع الحقول');
+                    return;
+                }
+
+                await DB.add(DB_CONFIG.stores.goals, newGoal);
+                document.getElementById('goal-form').reset();
+                this.closeModal('add-goal-modal');
+                this.renderGoals();
+            },
+            
+            openModal: (modalId) => document.getElementById(modalId).classList.add('active'),
+            closeModal: (modalId) => document.getElementById(modalId).classList.remove('active'),
+
+            setupEventListeners: function() {
+                const addGoalModal = document.getElementById('add-goal-modal');
+                document.getElementById('add-goal-btn').addEventListener('click', () => this.openModal('add-goal-modal'));
+                addGoalModal.addEventListener('click', (e) => {
+                    if (e.target === addGoalModal) this.closeModal('add-goal-modal');
+                });
+                document.getElementById('goal-form').addEventListener('submit', (e) => this.handleAddGoalSubmit(e));
+            }
+        };
+
+        document.addEventListener('DOMContentLoaded', () => App.init());
+    </script>
+</body>
+</html>

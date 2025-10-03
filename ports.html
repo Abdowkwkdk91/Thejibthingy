@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>جيبي - التقارير</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary-color: #10b981; --secondary-color: #059669; --danger-color: #ef4444; --warning-color: #f59e0b; --bg-main: #f0f2f5; --bg-card: #ffffff; --text-primary: #1c1e21; --text-secondary: #65676b; --border-color: #e4e6eb; --radius-lg: 20px; --shadow: 0 4px 15px rgba(0, 0, 0, 0.07);
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Cairo', sans-serif; background-color: var(--bg-main); color: var(--text-primary); }
+        .page { padding: 20px; padding-bottom: 100px; animation: fadeIn 0.5s; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        
+        h1 { font-size: 1.8rem; font-weight: 900; margin-bottom: 20px; }
+        h2 { font-size: 1.4rem; margin-bottom: 15px; }
+
+        .card { background: var(--bg-card); padding: 20px; border-radius: var(--radius-lg); box-shadow: var(--shadow); margin-bottom: 20px; }
+
+        .balance-card { background: linear-gradient(135deg, var(--secondary-color), var(--primary-color)); color: white; text-align: center; }
+        .balance-card .label { opacity: 0.8; }
+        .balance-card .amount { font-size: 2.5rem; font-weight: 900; }
+
+        .transaction-list { display: flex; flex-direction: column; gap: 12px; }
+        .transaction-item { background: var(--bg-card); padding: 15px; border-radius: var(--radius-lg); box-shadow: var(--shadow); }
+        .transaction-main { display: flex; align-items: center; gap: 15px; }
+        .transaction-icon { font-size: 1.5rem; width: 50px; height: 50px; border-radius: 50%; display: grid; place-items: center; background: var(--bg-main); }
+        .transaction-details { flex-grow: 1; }
+        .transaction-details .title { font-weight: 700; }
+        .transaction-amount { font-weight: 700; }
+        .transaction-amount.income { color: var(--primary-color); }
+        .transaction-actions { display: flex; gap: 10px; margin-top: 15px; border-top: 1px solid var(--border-color); padding-top: 10px; }
+        .action-btn { background: none; border: none; font-size: 1rem; color: var(--text-secondary); cursor: pointer; flex-grow: 1; padding: 5px; border-radius: 8px; }
+        .action-btn:hover { background: var(--bg-main); }
+
+        .fab { position: fixed; bottom: 80px; left: 20px; width: 60px; height: 60px; background: var(--primary-color); color: white; border-radius: 50%; border: none; font-size: 2rem; box-shadow: 0 8px 20px rgba(16, 185, 129, 0.4); cursor: pointer; z-index: 1000; }
+
+        .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: var(--bg-card); display: flex; justify-content: space-around; box-shadow: 0 -5px 20px rgba(0,0,0,0.08); padding: 5px 0; z-index: 1001; }
+        .nav-item { text-decoration: none; background: none; border: none; color: var(--text-secondary); padding: 10px; font-size: 0.8rem; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+        .nav-item i { font-size: 1.5rem; }
+        .nav-item.active { color: var(--primary-color); }
+
+        .setting-item { background: var(--bg-card); padding: 20px; border-radius: var(--radius-lg); box-shadow: var(--shadow); cursor: pointer; }
+        .setting-item h3 { margin: 0; }
+    </style>
+</head>
+<body>
+    <main class="page active">
+        <h1>التقارير</h1>
+        <div class="card">
+            <h2>تحليل المصاريف حسب الصنف</h2>
+            <canvas id="expenses-chart"></canvas>
+        </div>
+    </main>
+        
+            <nav class="bottom-nav">
+        <a href="home.html" class="nav-item"><i class="fas fa-home"></i> الرئيسية</a>
+        <a href="ports.html" class="nav-item active"><i class="fas fa-chart-pie"></i> التقارير</a>
+        <a href="goals.html" class="nav-item "><i class="fas fa-bullseye"></i> الأهداف</a>
+        <a href="seting.html" class="nav-item"><i class="fas fa-cog"></i> الإعدادات</a>
+    </nav>
+    
+    <script>
+        let db = null;
+        const DB_CONFIG = {
+            name: 'JaybiAppDB_v4', version: 1,
+            stores: { transactions: 'transactions', chats: 'chats' }
+        };
+        const DB = {
+            init: () => new Promise((resolve, reject) => {
+                const request = indexedDB.open(DB_CONFIG.name, DB_CONFIG.version);
+                request.onerror = e => reject(e.target.error);
+                request.onsuccess = e => { db = e.target.result; resolve(db); };
+                request.onupgradeneeded = e => {
+                    if (!e.target.result.objectStoreNames.contains(DB_CONFIG.stores.transactions)) {
+                        e.target.result.createObjectStore(DB_CONFIG.stores.transactions, { keyPath: 'id', autoIncrement: true });
+                    }
+                    if (!e.target.result.objectStoreNames.contains(DB_CONFIG.stores.chats)) {
+                        e.target.result.createObjectStore(DB_CONFIG.stores.chats, { keyPath: 'transactionId' });
+                    }
+                };
+            }),
+            action: (storeName, mode, actionFn) => new Promise((resolve, reject) => {
+                if(!db) return reject('DB not initialized');
+                const transaction = db.transaction(storeName, mode);
+                const store = transaction.objectStore(storeName);
+                actionFn(store, resolve, reject);
+            }),
+            getAll: (storeName) => DB.action(storeName, 'readonly', (s, res) => s.getAll().onsuccess = e => res(e.target.result)),
+        };
+        const App = {
+            chartInstance: null,
+            init: async function() {
+                await DB.init();
+            },
+            initReportsPage: async function() {
+                await this.init();
+                this.renderReportsPage();
+            },
+            renderReportsPage: async function() {
+                const transactions = await DB.getAll(DB_CONFIG.stores.transactions);
+                const ctx = document.getElementById('expenses-chart').getContext('2d');
+                const expenseData = transactions
+                    .filter(t => t.type === 'expense')
+                    .reduce((acc, t) => {
+                        acc[t.category] = (acc[t.category] || 0) + t.amount;
+                        return acc;
+                    }, {});
+                const labels = Object.keys(expenseData);
+                const data = Object.values(expenseData);
+                if (this.chartInstance) {
+                    this.chartInstance.destroy();
+                }
+                if (labels.length === 0) {
+                    ctx.font = "20px Cairo";
+                    ctx.textAlign = "center";
+                    ctx.fillStyle = "grey";
+                    ctx.fillText("لا توجد بيانات مصاريف لعرضها", ctx.canvas.width / 2, ctx.canvas.height / 2);
+                    return;
+                }
+                this.chartInstance = new Chart(ctx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            label: 'المصاريف',
+                            data: data,
+                            backgroundColor: ['#ef4444', '#f59e0b', '#8b5cf6', '#3b82f6', '#10b981', '#fbbf24', '#d946ef'],
+                            hoverOffset: 4
+                        }]
+                    },
+                    options: { responsive: true, maintainAspectRatio: true }
+                });
+            }
+        };
+        document.addEventListener('DOMContentLoaded', () => App.initReportsPage());
+    </script>
+</body>
+</html>
